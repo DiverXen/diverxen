@@ -10,6 +10,8 @@ export interface TeamMember {
   name: string;
   bio: string;
   image: string;
+  /** Set for tall portraits: shows more of the photo than a square crop would. */
+  tall?: { width: number; height: number };
 }
 
 const TEAM_MEMBERS: TeamMember[] = [
@@ -32,7 +34,8 @@ const TEAM_MEMBERS: TeamMember[] = [
     role: "Developer",
     name: "Amit Gorai",
     bio: "A growing collection of brand, product and digital explorations that show how we think, design and build.",
-    image: "/images/team/member-portrait.jpg",
+    image: "/images/team/amit.webp",
+    tall: { width: 864, height: 1150 },
   },
 ];
 
@@ -120,13 +123,39 @@ export const TeamSection: React.FC = () => {
             >
               {/* Portrait Image */}
               <div className="absolute inset-0 w-full h-full pointer-events-none">
-                <Image
-                  src={member.image}
-                  alt={member.name}
-                  fill
-                  sizes="(max-width: 768px) 90vw, 320px"
-                  className="object-cover object-top select-none pointer-events-none transition-transform duration-500 ease-out group-hover:scale-105"
-                />
+                {member.tall ? (
+                  <>
+                    {/* Blurred copy fills the sides the tall photo doesn't cover */}
+                    <Image
+                      src={member.image}
+                      alt=""
+                      aria-hidden="true"
+                      fill
+                      sizes="(max-width: 768px) 90vw, 320px"
+                      className="object-fill blur-2xl scale-110 origin-top"
+                    />
+                    <div
+                      className="absolute top-0 left-1/2 h-[88%] -translate-x-1/2 transition-transform duration-500 ease-out group-hover:scale-105 [mask-image:linear-gradient(90deg,transparent,#000_14%,#000_86%,transparent)]"
+                      style={{ aspectRatio: `${member.tall.width} / ${member.tall.height}` }}
+                    >
+                      <Image
+                        src={member.image}
+                        alt={member.name}
+                        fill
+                        sizes="(max-width: 768px) 60vw, 220px"
+                        className="object-cover select-none"
+                      />
+                    </div>
+                  </>
+                ) : (
+                  <Image
+                    src={member.image}
+                    alt={member.name}
+                    fill
+                    sizes="(max-width: 768px) 90vw, 320px"
+                    className="object-cover object-top select-none pointer-events-none transition-transform duration-500 ease-out group-hover:scale-105"
+                  />
+                )}
               </div>
 
               {/* Figma Exact Gradient Overlay: 0% #000000 (0% opacity) to 90% #262626 (100% opacity) */}

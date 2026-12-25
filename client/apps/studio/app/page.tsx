@@ -30,16 +30,13 @@ export default function Home() {
       <div className="relative bg-[#000000] rounded-b-[64px] md:rounded-b-[80px]">
         <HeroSequence />
         {/*
-          Stacked sections: each one holds still (pinned) for one viewport while
-          the next scrolls up over it. HeroSequence does this itself; the
-          -100vh pull-up in StackedSection matches that one-viewport hold.
+          Stacked sections: HeroSequence holds still for one viewport while
+          ProcessSection scrolls up over it (-100vh pull-up).
         */}
-        <StackedSection layer={20} pullUp covered>
+        <StackedSection layer={20} pullUp>
           <ProcessSection />
         </StackedSection>
-        <StackedSection layer={30} pullUp>
-          <AboutSection />
-        </StackedSection>
+        <AboutSection />
         <TeamSection />
         <WorkSection />
         <ServicesSection />

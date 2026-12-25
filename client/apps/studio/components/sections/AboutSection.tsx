@@ -55,7 +55,7 @@ export const AboutSection = () => {
     <section
       id="about"
       ref={containerRef}
-      className="min-h-screen py-16 md:py-20 flex flex-col justify-center items-center relative overflow-hidden bg-[#FDFDFD] text-[#10100E] font-['Outfit'] select-none w-full"
+      className="relative w-full bg-white text-black rounded-none border-none outline-none overflow-hidden font-['Outfit'] select-none"
     >
       {/* Right side Big-X graphic from Figma */}
       <div className="pointer-events-none absolute top-0 right-0 h-full w-auto select-none z-0 overflow-hidden flex items-center justify-end">
@@ -69,7 +69,7 @@ export const AboutSection = () => {
         />
       </div>
 
-      <div className="relative z-10 max-w-[1240px] w-full mx-auto px-6 sm:px-12 md:px-16 flex flex-col justify-center">
+      <div className="relative z-10 max-w-[1240px] w-full mx-auto py-24 md:py-32 px-8 md:px-16 flex flex-col justify-center">
         {/* Top Header Group */}
         <div>
           <span className="block text-[18px] sm:text-[22px] md:text-[24px] font-light leading-[1.0] tracking-[-0.04em] text-[#888888] mb-2">
