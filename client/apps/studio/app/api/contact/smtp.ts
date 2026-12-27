@@ -1,6 +1,6 @@
 import tls from "node:tls";
 
-// Small SMTP-over-TLS client for one plain-text message, so the site needs no mail package.
+// Small SMTP-over-TLS client for one message (plain text plus HTML), so the site needs no mail package.
 export interface Mail {
   host: string;
   port: number;
@@ -11,6 +11,7 @@ export interface Mail {
   replyTo: string;
   subject: string;
   text: string;
+  html: string;
 }
 
 const b64 = (value: string) => Buffer.from(value, "utf8").toString("base64");
@@ -42,7 +43,16 @@ function quotedPrintable(text: string) {
     .join("\r\n");
 }
 
+// One version of the message body. SMTP reads a lone "." as the end of the message, so leading dots are doubled.
+const part = (type: string, content: string) => [
+  `Content-Type: ${type}; charset=utf-8`,
+  "Content-Transfer-Encoding: quoted-printable",
+  "",
+  quotedPrintable(content).replace(/^\./gm, ".."),
+];
+
 export function sendMail(mail: Mail): Promise<void> {
+  const boundary = `diverxen-${crypto.randomUUID()}`;
   const message = [
     `From: Diverxen website <${mail.user}>`,
     `To: <${mail.to}>`,
@@ -51,11 +61,14 @@ export function sendMail(mail: Mail): Promise<void> {
     `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
     `Message-ID: <${crypto.randomUUID()}@diverxen.com>`,
     "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=utf-8",
-    "Content-Transfer-Encoding: quoted-printable",
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
     "",
-    // SMTP reads a lone "." as the end of the message, so leading dots are doubled
-    quotedPrintable(mail.text).replace(/^\./gm, ".."),
+    // Mail apps show the last version they support, so plain text goes first
+    `--${boundary}`,
+    ...part("text/plain", mail.text),
+    `--${boundary}`,
+    ...part("text/html", mail.html),
+    `--${boundary}--`,
   ].join("\r\n");
 
   // [reply code expected from the server, command to send once it arrives]

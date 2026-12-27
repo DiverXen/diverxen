@@ -1,5 +1,6 @@
 import { ENQUIRY_TYPES, SITE } from "@/constants/site";
 import { sendMail } from "./smtp";
+import { enquiryEmail } from "./template";
 import { CONTACT_LIMITS, validateContact } from "./validate";
 
 const field = (value: unknown, max: number) =>
@@ -35,7 +36,8 @@ export async function POST(request: Request) {
   );
   if (invalid) return reply(400, invalid);
 
-  const enquiry = ENQUIRY_TYPES.find((type) => type.value === enquiryType)?.label;
+  // validateContact() has already checked that the type exists
+  const enquiry = ENQUIRY_TYPES.find((type) => type.value === enquiryType)!.label;
 
   const { SMTP_PASS, SMTP_HOST, SMTP_PORT, SMTP_USER } = process.env;
   if (!SMTP_PASS) {
@@ -51,15 +53,8 @@ export async function POST(request: Request) {
       pass: SMTP_PASS,
       to: SITE.email,
       replyTo: email,
-      subject: `Website enquiry from ${fullName.slice(0, 60)}`,
-      text: [
-        `Name: ${fullName}`,
-        `Email: ${email}`,
-        `Company: ${companyName}`,
-        `Enquiry: ${enquiry}`,
-        "",
-        message || "(no message)",
-      ].join("\n"),
+      subject: `Website enquiry from ${fullName.slice(0, 60)} (${companyName.slice(0, 60)})`,
+      ...enquiryEmail({ fullName, email, companyName, enquiry, message }),
     });
   } catch (error) {
     console.error("Contact form: sending failed.", error instanceof Error ? error.message : error);
