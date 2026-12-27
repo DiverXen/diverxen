@@ -147,7 +147,8 @@ export const AboutSection = () => {
         {/* Bottom Sub-paragraph */}
         <div className="max-w-[620px] mb-8">
           <p className="about-subcopy text-[18px] sm:text-[22px] md:text-[24px] font-normal leading-[1.25] tracking-[-0.02em] text-[#10100E] will-change-[opacity]">
-            Diverxen is an independent studio where{" "}
+            Diverxen is an independent web design and development studio in Kolkata, West Bengal,
+            where{" "}
             <span className="font-medium text-[#EE0000]">
               strategy, design and technology
             </span>{" "}

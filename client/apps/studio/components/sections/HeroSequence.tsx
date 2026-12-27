@@ -308,8 +308,8 @@ export default function HeroSequence() {
             ref={descRef}
             className="text-[14px] sm:text-[15px] md:text-[16px] font-light text-center max-w-[540px] mx-auto mt-5 sm:mt-6 leading-relaxed opacity-0 will-change-transform select-none text-[#D4D3D3]"
           >
-            We transform ambitious ideas into distinctive brands, intuitive products and digital
-            experiences built to create lasting impact.
+            A web design and development studio in Kolkata. We turn ambitious ideas into
+            distinctive brands, intuitive products and websites built to create lasting impact.
           </p>
         </div>
       </div>

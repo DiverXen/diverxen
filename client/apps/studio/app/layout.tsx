@@ -28,6 +28,13 @@ const ORGANIZATION = {
   logo: `${SITE.url}/apple-touch-icon.png`,
   email: SITE.email,
   description: SITE.description,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: SITE.city,
+    addressRegion: SITE.region,
+    addressCountry: SITE.country,
+  },
+  areaServed: [SITE.city, SITE.region, "India"],
 };
 
 export default function RootLayout({

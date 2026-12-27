@@ -35,6 +35,11 @@ const FAQ_ITEMS: FaqItem[] = [
       "Yes, we offer targeted design sprints, brand roadmaps, and technical architecture audits before committing to full-scale buildouts.",
   },
   {
+    question: "Where is Diverxen based?",
+    answer:
+      "We are a web design and development studio in Kolkata, West Bengal. We can also work with you online.",
+  },
+  {
     question: "What happens after launch?",
     answer:
       "We offer continuous product optimization, scaling retainers, and design system governance to ensure long-term impact.",

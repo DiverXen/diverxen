@@ -2,9 +2,12 @@ export const SITE = {
   name: "Diverxen",
   url: "https://www.diverxen.com",
   email: "support@diverxen.com",
-  title: "Diverxen | Web Design & Development Studio",
+  title: "Web Design & Development Company in Kolkata | Diverxen",
   description:
-    "Diverxen is a web design and development studio building websites, UI/UX, digital products and brand identities that set your business apart.",
+    "Diverxen is a web design and development studio in Kolkata, West Bengal, building websites, UI/UX, custom CRMs and brand identities for growing businesses.",
+  city: "Kolkata",
+  region: "West Bengal",
+  country: "IN",
 };
 
 // Add the real profile address to show a link in the footer. Empty ones stay hidden.
