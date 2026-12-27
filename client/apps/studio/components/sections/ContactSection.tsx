@@ -163,8 +163,8 @@ export const ContactSection: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={status === "sending"}
-                  className="px-8 py-2.5 rounded-full bg-[#EE0000] text-white font-['Outfit'] font-normal text-[20px] tracking-[-0.04em] hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-[#EE0000]/30 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                  disabled={status === "sending" || !formData.agreedToPolicy}
+                  className="px-8 py-2.5 rounded-full bg-[#EE0000] text-white font-['Outfit'] font-normal text-[20px] tracking-[-0.04em] hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-[#EE0000]/30 cursor-pointer disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed disabled:hover:bg-[#EE0000] disabled:hover:text-white"
                 >
                   {status === "sending" ? "Sending…" : "Submit"}
                 </button>
