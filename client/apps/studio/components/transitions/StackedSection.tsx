@@ -133,7 +133,7 @@ export default function StackedSection({
     // so ScrollTrigger's pin-spacer never has to deal with the margin.
     <HoldProgressContext.Provider value={holdContext}>
     <div
-      className={`relative ${pullUp ? "-mt-[100vh]" : ""} ${className}`}
+      className={`relative ${pullUp ? "pull-up" : ""} ${className}`}
       style={{ zIndex: layer }}
     >
       {/*

@@ -3,9 +3,10 @@ import Navbar from "@/components/layout/Navbar";
 import WorkPageFeed from "@/components/sections/WorkPageFeed";
 
 export const metadata: Metadata = {
-  title: "UI/UX Designing | Work | Diverxen",
+  title: "UI/UX Design",
   description:
-    "Products designed for people. Applications built to scale. We create distinctive digital experiences that turn what makes a business different into something people can see, understand and remember.",
+    "UI/UX design by Diverxen: websites and applications that feel effortless to use and are ready to grow with your business.",
+  alternates: { canonical: "/work/ui-ux" },
 };
 
 export default function UIUXWorkPage() {

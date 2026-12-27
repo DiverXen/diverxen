@@ -102,7 +102,7 @@ export const AboutSection = () => {
 
         {/* Center Display Headline (Word-by-word reveal) */}
         <div className="max-w-[1139px] mb-6 md:mb-8">
-          <h1 className="text-[clamp(2.5rem,6vw,96px)] font-bold leading-[0.88] tracking-[-0.04em]">
+          <h2 className="text-[clamp(2.5rem,6vw,96px)] font-bold leading-[0.88] tracking-[-0.04em]">
             <div className="block">
               <span className="about-word inline-block mr-[0.22em] text-[#E5E5E5] will-change-[color]">
                 We
@@ -141,7 +141,7 @@ export const AboutSection = () => {
                 one.
               </span>
             </div>
-          </h1>
+          </h2>
         </div>
 
         {/* Bottom Sub-paragraph */}

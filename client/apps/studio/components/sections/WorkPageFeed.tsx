@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { gsap } from "@/lib/gsap";
 import {
   WORK_PROJECTS_ALL,
@@ -166,7 +167,7 @@ export const WorkPageFeed: React.FC<WorkPageFeedProps> = ({
                 </span>
               </h1>
               <p className="font-['Outfit'] font-normal text-[15px] sm:text-[17px] md:text-[19px] leading-[1.45] tracking-[-0.015em] text-[#3E3E3E] mt-4 md:mt-6 max-w-[760px] md:max-w-[820px] mx-auto">
-                We create distinctive brand identities that turn what makes a business different into something people can see, understand and remember.
+                We design and build websites and applications that feel effortless to use and are ready to grow with your business.
               </p>
             </>
           )}
@@ -190,6 +191,22 @@ export const WorkPageFeed: React.FC<WorkPageFeedProps> = ({
 
         {/* Project Feed List */}
         <div className="flex flex-col gap-[76px] sm:gap-[92px] md:gap-[110px]">
+          {projects.length === 0 && (
+            <div className="rounded-[24px] sm:rounded-[34px] bg-[#10100E] text-white text-center px-6 py-20 md:py-28">
+              <h2 className="font-['Outfit'] font-semibold text-[28px] md:text-[34px] tracking-[-0.025em]">
+                Case studies are coming soon<span className="text-[#EE0000]">.</span>
+              </h2>
+              <p className="font-['Outfit'] font-light text-[15px] md:text-[17px] text-[#D4D3D3] mt-3 max-w-[520px] mx-auto">
+                We are preparing our project stories. Meanwhile, tell us what you want to build.
+              </p>
+              <Link
+                href="/contact"
+                className="inline-flex mt-8 px-7 py-3 rounded-full bg-[#EE0000] font-['Outfit'] font-medium text-[15px] hover:bg-white hover:text-black transition-colors duration-200"
+              >
+                Contact us
+              </Link>
+            </div>
+          )}
           {projects.map((project, index) => (
             <article key={project.id} className="flex flex-col group">
               {/* Project Visual Display Card */}

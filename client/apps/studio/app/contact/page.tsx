@@ -4,8 +4,10 @@ import ContactSection from "@/components/sections/ContactSection";
 import Footer from "@/components/layout/Footer";
 
 export const metadata: Metadata = {
-  title: "Contact | Diverxen",
-  description: "Have an idea worth building or a brand ready to evolve? Let’s make it distinctive.",
+  title: "Contact",
+  description:
+    "Tell Diverxen about your website, app, UI/UX or branding project. Send the form and we will reach out.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

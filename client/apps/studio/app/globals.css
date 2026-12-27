@@ -246,3 +246,12 @@ body {
   font-family: var(--font-outfit), sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+
+/*
+ * Pull a StackedSection up over the section before it only once GSAP has pinned
+ * that section. Doing it in the server HTML made the page jump when the pin was
+ * added (layout shift of 1.0).
+ */
+.pin-spacer + .pull-up {
+  margin-top: -100vh;
+}

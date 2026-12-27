@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Preloader from "@/components/ui/Preloader";
 import Navbar from "@/components/layout/Navbar";
 import HeroSequence from "@/components/sections/HeroSequence";
@@ -13,6 +14,8 @@ import StackedSection from "@/components/transitions/StackedSection";
 
 import ReverseStackedSection from "@/components/transitions/ReverseStackedSection";
 import StickyRevealSection from "@/components/transitions/StickyRevealSection";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (

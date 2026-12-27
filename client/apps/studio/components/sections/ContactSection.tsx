@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import FormInput from "@/components/ui/FormInput";
 import FormTextarea from "@/components/ui/FormTextarea";
+import { ENQUIRY_TYPES, SITE } from "@/constants/site";
 
 export const ContactSection: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -12,10 +13,33 @@ export const ContactSection: React.FC = () => {
     enquiryType: "",
     message: "",
     agreedToPolicy: false,
+    website: "", // spam trap, stays empty for real people
   });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setStatus("sending");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      if (!response.ok) throw new Error(String(response.status));
+      setFormData({
+        fullName: "",
+        email: "",
+        companyName: "",
+        enquiryType: "",
+        message: "",
+        agreedToPolicy: false,
+        website: "",
+      });
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -29,10 +53,10 @@ export const ContactSection: React.FC = () => {
           <span className="font-['Outfit'] font-light text-[20px] md:text-[24px] tracking-[-0.04em] text-[#6B6B67] mb-6 select-none">
             Get in touch
           </span>
-          <h2 className="font-['Outfit'] font-medium text-[32px] sm:text-[40px] md:text-[45px] leading-[1.4] text-white tracking-[-0.02em]">
+          <h1 className="font-['Outfit'] font-medium text-[32px] sm:text-[40px] md:text-[45px] leading-[1.4] text-white tracking-[-0.02em]">
             <span className="text-[#EE0000]">Have an idea</span> worth building or a brand ready to
             evolve? Let’s make it distinctive<span className="text-[#EE0000]">.</span>
-          </h2>
+          </h1>
         </div>
 
         {/* Right Column: Form Card */}
@@ -80,18 +104,11 @@ export const ContactSection: React.FC = () => {
                     <option value="" disabled className="text-[#6B6B67] bg-[#181816]">
                       Type of enquiry
                     </option>
-                    <option value="brand" className="bg-[#181816] text-white">
-                      Brand Strategy & Identity
-                    </option>
-                    <option value="product" className="bg-[#181816] text-white">
-                      Digital Product Design
-                    </option>
-                    <option value="web" className="bg-[#181816] text-white">
-                      Web Development & CMS
-                    </option>
-                    <option value="partnership" className="bg-[#181816] text-white">
-                      Retainer / Advisory
-                    </option>
+                    {ENQUIRY_TYPES.map((type) => (
+                      <option key={type.value} value={type.value} className="bg-[#181816] text-white">
+                        {type.label}
+                      </option>
+                    ))}
                   </select>
                   <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-[#6B6B67]">
                     <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
@@ -115,18 +132,30 @@ export const ContactSection: React.FC = () => {
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
               />
 
+              <input
+                type="text"
+                name="website"
+                value={formData.website}
+                onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+
               {/* Row 4: Privacy & Submit */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 mt-4">
                 <label className="flex items-center gap-3 cursor-pointer select-none">
                   <input
                     type="checkbox"
+                    required
                     checked={formData.agreedToPolicy}
                     onChange={(e) => setFormData({ ...formData, agreedToPolicy: e.target.checked })}
                     className="w-5 h-5 rounded-[6px] bg-[#181816] border border-[#2A2A26] checked:bg-[#EE0000] accent-[#EE0000] cursor-pointer"
                   />
                   <span className="font-['Outfit'] font-normal text-[14px] text-white">
                     I have read and agree to the{" "}
-                    <a href="#privacy" className="underline hover:text-[#EE0000] transition-colors">
+                    <a href="/privacy" target="_blank" className="underline hover:text-[#EE0000] transition-colors">
                       Privacy Policy ↗
                     </a>
                   </span>
@@ -134,11 +163,25 @@ export const ContactSection: React.FC = () => {
 
                 <button
                   type="submit"
-                  className="px-8 py-2.5 rounded-full bg-[#EE0000] text-white font-['Outfit'] font-normal text-[20px] tracking-[-0.04em] hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-[#EE0000]/30 cursor-pointer"
+                  disabled={status === "sending"}
+                  className="px-8 py-2.5 rounded-full bg-[#EE0000] text-white font-['Outfit'] font-normal text-[20px] tracking-[-0.04em] hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-[#EE0000]/30 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                 >
-                  Submit
+                  {status === "sending" ? "Sending…" : "Submit"}
                 </button>
               </div>
+
+              <p role="status" className="font-['Outfit'] text-[15px] text-white min-h-[1.5em]">
+                {status === "sent" && "Thank you. We have your message and will reply soon."}
+                {status === "error" && (
+                  <>
+                    Sorry, your message was not sent. Please email{" "}
+                    <a href={`mailto:${SITE.email}`} className="underline text-[#EE0000]">
+                      {SITE.email}
+                    </a>
+                    .
+                  </>
+                )}
+              </p>
             </form>
           </div>
         </div>

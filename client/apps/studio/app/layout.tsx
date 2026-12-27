@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import SmoothScroll from "@/components/providers/SmoothScroll";
+import { SITE } from "@/constants/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Diverxen | Design & Development Studio",
-  description:
-    "Discover. Differentiate. Deliver. Diverxen is a premier design & development studio crafting high-performance digital experiences.",
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: "%s | Diverxen" },
+  description: SITE.description,
+  openGraph: { type: "website", siteName: SITE.name, locale: "en_US" },
+  twitter: { card: "summary_large_image" },
   icons: {
     icon: [
       { url: "/favicon.svg", type: "image/svg+xml" },
@@ -14,6 +17,17 @@ export const metadata: Metadata = {
     shortcut: "/favicon.svg",
     apple: "/apple-icon.png",
   },
+};
+
+// Tells search engines who runs the site.
+const ORGANIZATION = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.name,
+  url: SITE.url,
+  logo: `${SITE.url}/apple-touch-icon.png`,
+  email: SITE.email,
+  description: SITE.description,
 };
 
 export default function RootLayout({
@@ -32,6 +46,10 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORGANIZATION) }}
+        />
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

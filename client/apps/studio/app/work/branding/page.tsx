@@ -3,9 +3,10 @@ import Navbar from "@/components/layout/Navbar";
 import WorkPageFeed from "@/components/sections/WorkPageFeed";
 
 export const metadata: Metadata = {
-  title: "Branding | Work | Diverxen",
+  title: "Branding",
   description:
-    "Branding that makes difference visible. We create distinctive brand identities that turn what makes a business different into something people can see, understand and remember.",
+    "Brand identity design by Diverxen that turns what makes your business different into something people can see and remember.",
+  alternates: { canonical: "/work/branding" },
 };
 
 export default function BrandingWorkPage() {

@@ -2,6 +2,8 @@
 
 import React, { useId } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { SITE, SOCIAL_LINKS } from "@/constants/site";
 
 export const Footer: React.FC = () => {
   const gradientId = useId();
@@ -46,57 +48,39 @@ export const Footer: React.FC = () => {
           <div className="flex gap-14 sm:gap-20 md:gap-28 lg:gap-[180px]">
             {/* Column 1: Internal Pages (Frame 62) */}
             <div className="flex flex-col gap-3.5 sm:gap-4 font-['Outfit'] font-medium text-[18px] sm:text-[20px] leading-normal tracking-normal text-white">
-              <a href="#work" className="hover:text-[#EE0000] transition-colors duration-200">
+              <Link href="/work" className="hover:text-[#EE0000] transition-colors duration-200">
                 Work
-              </a>
-              <a href="#services" className="hover:text-[#EE0000] transition-colors duration-200">
+              </Link>
+              <Link href="/#services" className="hover:text-[#EE0000] transition-colors duration-200">
                 Services
-              </a>
-              <a href="#about" className="hover:text-[#EE0000] transition-colors duration-200">
+              </Link>
+              <Link href="/#about" className="hover:text-[#EE0000] transition-colors duration-200">
                 About
-              </a>
-              <a href="/contact" className="hover:text-[#EE0000] transition-colors duration-200">
+              </Link>
+              <Link href="/contact" className="hover:text-[#EE0000] transition-colors duration-200">
                 Contact
-              </a>
-              <a href="#policies" className="hover:text-[#EE0000] transition-colors duration-200">
-                Policies
-              </a>
+              </Link>
+              <Link href="/privacy" className="hover:text-[#EE0000] transition-colors duration-200">
+                Privacy Policy
+              </Link>
             </div>
 
             {/* Column 2: Social Links (Frame 63) */}
             <div className="flex flex-col gap-3.5 sm:gap-4 font-['Outfit'] font-medium text-[18px] sm:text-[20px] leading-normal tracking-normal text-white">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#EE0000] transition-colors duration-200"
-              >
-                Instagram
+              <a href={`mailto:${SITE.email}`} className="hover:text-[#EE0000] transition-colors duration-200">
+                {SITE.email}
               </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#EE0000] transition-colors duration-200"
-              >
-                LinkedIn
-              </a>
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#EE0000] transition-colors duration-200"
-              >
-                Twitter
-              </a>
-              <a
-                href="https://pinterest.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#EE0000] transition-colors duration-200"
-              >
-                Pinterest
-              </a>
+              {SOCIAL_LINKS.filter((link) => link.href).map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#EE0000] transition-colors duration-200"
+                >
+                  {link.label}
+                </a>
+              ))}
             </div>
           </div>
 

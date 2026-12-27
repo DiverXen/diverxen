@@ -3,8 +3,10 @@ import Navbar from "@/components/layout/Navbar";
 import WorkPageFeed from "@/components/sections/WorkPageFeed";
 
 export const metadata: Metadata = {
-  title: "Work | Diverxen",
-  description: "Explore our projects. We help bring ideas to life and create digital products that work.",
+  title: "Our Work",
+  description:
+    "Website, app, UI/UX and branding work by Diverxen, a web design and development studio.",
+  alternates: { canonical: "/work" },
 };
 
 export default function WorkPage() {
