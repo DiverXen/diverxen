@@ -1,7 +1,6 @@
 import { ENQUIRY_TYPES, SITE } from "@/constants/site";
 import { sendMail } from "./smtp";
-
-const EMAIL = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+import { CONTACT_LIMITS, validateContact } from "./validate";
 
 const field = (value: unknown, max: number) =>
   typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -13,17 +12,30 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return reply(400, "Invalid request.");
 
-  // Hidden field that people never see. Bots fill it, so pretend it worked.
-  if (field(body.website, 200)) return reply(200);
+  // Hidden tickbox that people never see and autofill does not tick. Bots do, so pretend it worked.
+  if (body.botcheck === true) {
+    console.warn("Contact form: spam trap ticked, nothing sent.");
+    return reply(200);
+  }
 
-  const fullName = field(body.fullName, 100).replace(/\s+/g, " ");
-  const email = field(body.email, 200);
-  const companyName = field(body.companyName, 150);
-  const message = field(body.message, 4000);
-  const enquiry = ENQUIRY_TYPES.find((type) => type.value === body.enquiryType)?.label ?? "Not selected";
+  const fullName = field(body.fullName, CONTACT_LIMITS.fullName).replace(/\s+/g, " ");
+  const email = field(body.email, CONTACT_LIMITS.email);
+  const companyName = field(body.companyName, CONTACT_LIMITS.companyName).replace(/\s+/g, " ");
+  const message = field(body.message, CONTACT_LIMITS.message);
+  const enquiryType = field(body.enquiryType, 50);
 
-  if (!fullName || !EMAIL.test(email)) return reply(400, "Please enter your name and a valid email.");
-  if (body.agreedToPolicy !== true) return reply(400, "Please accept the Privacy Policy.");
+  const [invalid] = Object.values(
+    validateContact({
+      fullName,
+      email,
+      companyName,
+      enquiryType,
+      agreedToPolicy: body.agreedToPolicy === true,
+    })
+  );
+  if (invalid) return reply(400, invalid);
+
+  const enquiry = ENQUIRY_TYPES.find((type) => type.value === enquiryType)?.label;
 
   const { SMTP_PASS, SMTP_HOST, SMTP_PORT, SMTP_USER } = process.env;
   if (!SMTP_PASS) {
@@ -43,7 +55,7 @@ export async function POST(request: Request) {
       text: [
         `Name: ${fullName}`,
         `Email: ${email}`,
-        `Company: ${companyName || "-"}`,
+        `Company: ${companyName}`,
         `Enquiry: ${enquiry}`,
         "",
         message || "(no message)",
@@ -54,5 +66,6 @@ export async function POST(request: Request) {
     return reply(502, "Your message could not be sent.");
   }
 
+  console.log("Contact form: enquiry accepted by the mail server.");
   return reply(200);
 }

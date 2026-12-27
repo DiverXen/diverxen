@@ -4,6 +4,10 @@ import React, { useState } from "react";
 import FormInput from "@/components/ui/FormInput";
 import FormTextarea from "@/components/ui/FormTextarea";
 import { ENQUIRY_TYPES, SITE } from "@/constants/site";
+import { CONTACT_LIMITS, ContactValues, validateContact } from "@/app/api/contact/validate";
+
+const FieldError = ({ message }: { message?: string }) =>
+  message ? <p className="mt-1.5 px-1 font-['Outfit'] text-[13px] text-[#FF6B6B]">{message}</p> : null;
 
 export const ContactSection: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -13,12 +17,20 @@ export const ContactSection: React.FC = () => {
     enquiryType: "",
     message: "",
     agreedToPolicy: false,
-    website: "", // spam trap, stays empty for real people
+    botcheck: false, // spam trap, stays unticked for real people
   });
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [touched, setTouched] = useState<Partial<Record<keyof ContactValues, boolean>>>({});
+
+  const errors = validateContact(formData);
+  const isValid = Object.keys(errors).length === 0;
+  // An error shows only after the visitor has left that field.
+  const touch = (name: keyof ContactValues) => () => setTouched((old) => ({ ...old, [name]: true }));
+  const errorFor = (name: keyof ContactValues) => (touched[name] ? errors[name] : undefined);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValid) return;
     setStatus("sending");
     try {
       const response = await fetch("/api/contact", {
@@ -34,8 +46,9 @@ export const ContactSection: React.FC = () => {
         enquiryType: "",
         message: "",
         agreedToPolicy: false,
-        website: "",
+        botcheck: false,
       });
+      setTouched({});
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -71,56 +84,81 @@ export const ContactSection: React.FC = () => {
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               {/* Row 1 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormInput
-                  type="text"
-                  placeholder="Full name"
-                  value={formData.fullName}
-                  onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                  required
-                />
-                <FormInput
-                  type="email"
-                  placeholder="Email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
-                />
+                <div>
+                  <FormInput
+                    type="text"
+                    placeholder="Full name"
+                    value={formData.fullName}
+                    onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                    required
+                    maxLength={CONTACT_LIMITS.fullName}
+                    onBlur={touch("fullName")}
+                    aria-invalid={Boolean(errorFor("fullName"))}
+                  />
+                  <FieldError message={errorFor("fullName")} />
+                </div>
+                <div>
+                  <FormInput
+                    type="email"
+                    placeholder="Email"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    required
+                    maxLength={CONTACT_LIMITS.email}
+                    onBlur={touch("email")}
+                    aria-invalid={Boolean(errorFor("email"))}
+                  />
+                  <FieldError message={errorFor("email")} />
+                </div>
               </div>
 
               {/* Row 2 */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <FormInput
-                  type="text"
-                  placeholder="Company name"
-                  value={formData.companyName}
-                  onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
-                />
-                <div className="relative">
-                  <select
-                    value={formData.enquiryType}
-                    onChange={(e) => setFormData({ ...formData, enquiryType: e.target.value })}
-                    className="w-full h-[56px] px-5 rounded-[14px] bg-[#181816] border border-transparent text-white font-['Outfit'] text-[15px] appearance-none focus:outline-none focus:border-[#EE0000]/70 focus:ring-1 focus:ring-[#EE0000]/40 transition-all cursor-pointer"
-                  >
-                    <option value="" disabled className="text-[#6B6B67] bg-[#181816]">
-                      Type of enquiry
-                    </option>
-                    {ENQUIRY_TYPES.map((type) => (
-                      <option key={type.value} value={type.value} className="bg-[#181816] text-white">
-                        {type.label}
+                <div>
+                  <FormInput
+                    type="text"
+                    placeholder="Company name"
+                    value={formData.companyName}
+                    onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
+                    maxLength={CONTACT_LIMITS.companyName}
+                    required
+                    onBlur={touch("companyName")}
+                    aria-invalid={Boolean(errorFor("companyName"))}
+                  />
+                  <FieldError message={errorFor("companyName")} />
+                </div>
+                <div>
+                  <div className="relative">
+                    <select
+                      required
+                      onBlur={touch("enquiryType")}
+                      aria-invalid={Boolean(errorFor("enquiryType"))}
+                      value={formData.enquiryType}
+                      onChange={(e) => setFormData({ ...formData, enquiryType: e.target.value })}
+                      className="w-full h-[56px] px-5 rounded-[14px] bg-[#181816] border border-transparent text-white font-['Outfit'] text-[15px] appearance-none focus:outline-none focus:border-[#EE0000]/70 focus:ring-1 focus:ring-[#EE0000]/40 transition-all cursor-pointer"
+                    >
+                      <option value="" disabled className="text-[#6B6B67] bg-[#181816]">
+                        Type of enquiry
                       </option>
-                    ))}
-                  </select>
-                  <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-[#6B6B67]">
-                    <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
-                      <path
-                        d="M1 1.5L6 6.5L11 1.5"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
+                      {ENQUIRY_TYPES.map((type) => (
+                        <option key={type.value} value={type.value} className="bg-[#181816] text-white">
+                          {type.label}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none text-[#6B6B67]">
+                      <svg width="12" height="8" viewBox="0 0 12 8" fill="none">
+                        <path
+                          d="M1 1.5L6 6.5L11 1.5"
+                          stroke="currentColor"
+                          strokeWidth="1.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
                   </div>
+                  <FieldError message={errorFor("enquiryType")} />
                 </div>
               </div>
 
@@ -128,17 +166,17 @@ export const ContactSection: React.FC = () => {
               <FormTextarea
                 rows={4}
                 placeholder="Message (optional)"
+                maxLength={CONTACT_LIMITS.message}
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
               />
 
               <input
-                type="text"
-                name="website"
-                value={formData.website}
-                onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                type="checkbox"
+                name="botcheck"
+                checked={formData.botcheck}
+                onChange={(e) => setFormData({ ...formData, botcheck: e.target.checked })}
                 tabIndex={-1}
-                autoComplete="off"
                 aria-hidden="true"
                 className="hidden"
               />
@@ -163,12 +201,18 @@ export const ContactSection: React.FC = () => {
 
                 <button
                   type="submit"
-                  disabled={status === "sending" || !formData.agreedToPolicy}
+                  disabled={status === "sending" || !isValid}
                   className="px-8 py-2.5 rounded-full bg-[#EE0000] text-white font-['Outfit'] font-normal text-[20px] tracking-[-0.04em] hover:bg-white hover:text-black transition-all duration-200 shadow-lg shadow-[#EE0000]/30 cursor-pointer disabled:opacity-40 disabled:shadow-none disabled:cursor-not-allowed disabled:hover:bg-[#EE0000] disabled:hover:text-white"
                 >
                   {status === "sending" ? "Sending…" : "Submit"}
                 </button>
               </div>
+
+              {!isValid && status !== "sent" && (
+                <p className="font-['Outfit'] text-[13px] text-[#8E8E93]">
+                  All fields are required except Message.
+                </p>
+              )}
 
               <p role="status" className="font-['Outfit'] text-[15px] text-white min-h-[1.5em]">
                 {status === "sent" && "Thank you. We have your message and will reply soon."}

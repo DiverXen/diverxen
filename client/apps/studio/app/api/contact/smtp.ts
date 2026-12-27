@@ -15,20 +15,47 @@ export interface Mail {
 
 const b64 = (value: string) => Buffer.from(value, "utf8").toString("base64");
 
+// Spam filters score needless base64 higher, so it is used only where it is required.
+const header = (value: string) => (/^[\x20-\x7e]*$/.test(value) ? value : `=?UTF-8?B?${b64(value)}?=`);
+
+/** Quoted-printable: plain text stays readable, everything else (including control characters) is escaped. */
+function quotedPrintable(text: string) {
+  return text
+    .split(/\r\n|\r|\n/)
+    .map((line) => {
+      const bytes = Buffer.from(line, "utf8");
+      let out = "";
+      let width = 0;
+      bytes.forEach((byte, i) => {
+        const isSpace = byte === 32 || byte === 9;
+        const plain = (byte > 32 && byte < 127 && byte !== 61) || (isSpace && i < bytes.length - 1);
+        const token = plain ? String.fromCharCode(byte) : `=${byte.toString(16).toUpperCase().padStart(2, "0")}`;
+        if (width + token.length > 75) {
+          out += "=\r\n";
+          width = 0;
+        }
+        out += token;
+        width += token.length;
+      });
+      return out;
+    })
+    .join("\r\n");
+}
+
 export function sendMail(mail: Mail): Promise<void> {
   const message = [
     `From: Diverxen website <${mail.user}>`,
     `To: <${mail.to}>`,
     `Reply-To: <${mail.replyTo}>`,
-    `Subject: =?UTF-8?B?${b64(mail.subject)}?=`,
-    `Date: ${new Date().toUTCString()}`,
+    `Subject: ${header(mail.subject)}`,
+    `Date: ${new Date().toUTCString().replace("GMT", "+0000")}`,
     `Message-ID: <${crypto.randomUUID()}@diverxen.com>`,
     "MIME-Version: 1.0",
     "Content-Type: text/plain; charset=utf-8",
-    "Content-Transfer-Encoding: base64",
+    "Content-Transfer-Encoding: quoted-printable",
     "",
-    // base64 lines can never start with ".", so no dot-stuffing is needed
-    b64(mail.text).replace(/.{76}/g, "$&\r\n"),
+    // SMTP reads a lone "." as the end of the message, so leading dots are doubled
+    quotedPrintable(mail.text).replace(/^\./gm, ".."),
   ].join("\r\n");
 
   // [reply code expected from the server, command to send once it arrives]

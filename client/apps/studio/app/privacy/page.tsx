@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     heading: "What we collect",
-    body: "When you send our contact form, we collect your name, email address, company name, the type of enquiry and your message. Company name and message are optional.",
+    body: "When you send our contact form, we collect your name, email address, company name, the type of enquiry and your message. The message is optional.",
   },
   {
     heading: "Why we collect it",
